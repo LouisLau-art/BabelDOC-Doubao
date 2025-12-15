@@ -24,6 +24,7 @@ from babeldoc.format.pdf.translation_config import WatermarkOutputMode
 from babeldoc.glossary import Glossary
 from babeldoc.translator.translator import OpenAITranslator
 from babeldoc.translator.translator import set_translate_rate_limiter
+from babeldoc.translator.ark_translator import ArkTranslator
 
 logger = logging.getLogger(__name__)
 __version__ = "0.5.22"
@@ -131,8 +132,8 @@ def create_parser():
     translation_group.add_argument(
         "--lang-in",
         "-li",
-        default="en",
-        help="The code of source language.",
+        default="",
+        help="The code of source language. Empty string for auto-detection (default: auto-detect).",
     )
     translation_group.add_argument(
         "--lang-out",
@@ -385,6 +386,11 @@ def create_parser():
         action="store_true",
         help="Use OpenAI translator.",
     )
+    service_group.add_argument(
+        "--ark",
+        action="store_true",
+        help="Use Volcengine Ark translator (Doubao).",
+    )
     service_group = parser.add_argument_group(
         "Translation - OpenAI Options",
         description="OpenAI specific options",
@@ -449,6 +455,25 @@ def create_parser():
         help="Reasoning string for the OpenAI term extraction translator. If not set, no reasoning field is sent for term extraction requests.",
     )
 
+    ark_group = parser.add_argument_group(
+        "Translation - Ark Options",
+        description="Volcengine Ark (Doubao) specific options",
+    )
+    ark_group.add_argument(
+        "--ark-model",
+        default="doubao-seed-translation-250915",
+        help="The Ark model to use for translation (default: doubao-seed-translation-250915).",
+    )
+    ark_group.add_argument(
+        "--ark-base-url",
+        default="https://ark.cn-beijing.volces.com/api/v3",
+        help="The base URL for the Ark API.",
+    )
+    ark_group.add_argument(
+        "--ark-api-key",
+        help="The API key for the Ark API.",
+    )
+
     return parser
 
 
@@ -479,12 +504,17 @@ async def main():
         return
 
     # 验证翻译服务选择
-    if not args.openai:
-        parser.error("必须选择一个翻译服务：--openai")
+    if not (args.openai or args.ark):
+        parser.error("必须选择一个翻译服务：--openai 或 --ark")
 
     # 验证 OpenAI 参数
     if args.openai and not args.openai_api_key:
         parser.error("使用 OpenAI 服务时必须提供 API key")
+    
+    # Verify Ark parameters
+    if args.ark:
+        if not args.ark_api_key:
+            parser.error("使用 Ark 服务时必须提供 API key")
 
     if args.enable_process_pool:
         enable_process_pool()
@@ -522,6 +552,42 @@ async def main():
                 lang_out=args.lang_out,
                 model=args.openai_term_extraction_model or args.openai_model,
                 base_url=(args.openai_term_extraction_base_url or args.openai_base_url),
+                api_key=args.openai_term_extraction_api_key or args.openai_api_key,
+                ignore_cache=args.ignore_cache,
+                enable_json_mode_if_requested=args.enable_json_mode_if_requested,
+                send_dashscope_header=args.send_dashscope_header,
+                send_temperature=not args.no_send_temperature,
+                **term_translator_kwargs,
+            )
+    elif args.ark:
+        translator = ArkTranslator(
+            lang_in=args.lang_in,
+            lang_out=args.lang_out,
+            model=args.ark_model,
+            api_key=args.ark_api_key,
+            base_url=args.ark_base_url,
+            ignore_cache=args.ignore_cache,
+        )
+        # For Ark, we might need a separate term extractor if the main model is pure translation
+        # Reuse logic for openai-term-extraction-xxx if provided, otherwise default to translator (which might fail for term extraction)
+        term_extraction_translator = translator
+        # Check if user provided OpenAI term extraction settings to override
+        if (
+            args.openai_term_extraction_model
+            or args.openai_term_extraction_base_url
+            or args.openai_term_extraction_api_key
+        ):
+             # Even if using Ark for translation, valid to use OpenAI for terms
+             term_translator_kwargs: dict[str, Any] = {}
+             if args.openai_term_extraction_reasoning is not None:
+                term_translator_kwargs["reasoning"] = (
+                    args.openai_term_extraction_reasoning
+                )
+             term_extraction_translator = OpenAITranslator(
+                lang_in=args.lang_in,
+                lang_out=args.lang_out,
+                model=args.openai_term_extraction_model or args.openai_model or "gpt-4o-mini", # Fallback if openai-model not set
+                base_url=(args.openai_term_extraction_base_url or args.openai_base_url or "https://api.openai.com/v1"),
                 api_key=args.openai_term_extraction_api_key or args.openai_api_key,
                 ignore_cache=args.ignore_cache,
                 enable_json_mode_if_requested=args.enable_json_mode_if_requested,
