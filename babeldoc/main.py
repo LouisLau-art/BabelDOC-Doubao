@@ -31,14 +31,21 @@ __version__ = "0.5.22"
 
 
 def create_parser():
+    # Check for default config file
+    default_config_files = []
+    default_config_path = Path("config.local.toml")
+    if default_config_path.exists():
+        default_config_files.append(str(default_config_path))
+    
     parser = configargparse.ArgParser(
         config_file_parser_class=configargparse.TomlConfigParser(["babeldoc"]),
+        default_config_files=default_config_files,
     )
     parser.add_argument(
         "-c",
         "--config",
         is_config_file=True,
-        help="config file path",
+        help="config file path (default: config.local.toml if exists)",
     )
     parser.add_argument(
         "--version",

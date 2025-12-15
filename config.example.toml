@@ -1,9 +1,10 @@
-# BabelDOC 配置文件 (带豆包API)
+# BabelDOC-Doubao 配置文件模板
 # 
 # 使用方法:
-# 1. 复制此文件: cp config.toml config.local.toml
+# 1. 复制此文件: cp config.example.toml config.local.toml
 # 2. 编辑 config.local.toml，填入你的 API Key
-# 3. 运行: uv run babeldoc -c config.local.toml --files your.pdf
+# 3. 运行: uv run babeldoc --files your.pdf
+#    (默认会自动读取 config.local.toml)
 
 [babeldoc]
 # 使用 Ark (豆包) 翻译服务
@@ -12,17 +13,20 @@ ark = true
 # 豆包 API Key (必填 - 请替换为你的真实 Key)
 ark-api-key = "YOUR_ARK_API_KEY_HERE"
 
-# 豆包模型 (可选，默认值已设置)
+# 豆包模型 (可选，默认: doubao-seed-translation-250915)
 # ark-model = "doubao-seed-translation-250915"
 
-# 源语言 (可选，空字符串表示自动检测)
+# 源语言 (可选，空字符串表示自动检测，这是默认值)
 # lang-in = ""
 
-# 目标语言 (可选，默认中文)
+# 目标语言 (可选，默认: zh 中文)
 # lang-out = "zh"
 
-# 并发数 (可选)
-# qps = 4
+# 并发数 (可选，doubao-seed-translation 建议设为 80)
+# qps = 80
 
-# 输出目录 (可选)
+# 输出目录 (可选，默认为当前目录)
 # output = "./translated"
+
+# 调试模式 (可选)
+# debug = false

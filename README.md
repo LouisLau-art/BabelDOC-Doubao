@@ -12,6 +12,57 @@
 
 <!-- <h2 id="title">BabelDOC</h2> -->
 
+<h3>🚀 BabelDOC-Doubao</h3>
+<p><strong>基于 <a href="https://github.com/funstory-ai/BabelDOC">funstory-ai/BabelDOC</a> 的修改版，添加了火山引擎豆包翻译模型支持</strong></p>
+
+</div>
+
+> [!NOTE]
+> **关于本项目**
+> 
+> 这是 [funstory-ai/BabelDOC](https://github.com/funstory-ai/BabelDOC) 的一个 Fork 版本，主要添加了：
+> - 🆕 **火山引擎 Ark（豆包）翻译模型支持** - 使用 `doubao-seed-translation-250915` 专业翻译模型
+> - 🆕 **自动读取配置文件** - 自动加载 `config.local.toml`，无需每次指定 `-c` 参数
+> - 🆕 **针对中文用户优化的默认值** - 默认目标语言为中文，源语言自动检测
+> 
+> 原项目是一个优秀的 PDF 科学论文翻译和双语对照库，遵循 AGPL-3.0 许可证。
+
+---
+
+## ⚡ 豆包翻译快速开始
+
+### 1. 安装
+
+```bash
+git clone https://github.com/LouisLau-art/BabelDOC-Doubao
+cd BabelDOC-Doubao
+```
+
+### 2. 配置 API Key
+
+```bash
+cp config.example.toml config.local.toml
+# 编辑 config.local.toml，填入你的火山引擎 API Key
+```
+
+### 3. 翻译 PDF
+
+```bash
+uv run babeldoc --files your_paper.pdf
+```
+
+就这么简单！程序会自动读取 `config.local.toml` 配置文件。
+
+### 豆包翻译模型优势
+
+- 🎁 **每日免费额度**: 2,000,000 tokens
+- 🌍 **28 种语言支持**: 中文、英语、日语、韩语、德语、法语等
+- 🔄 **自动语言检测**: 无需指定源语言
+
+---
+
+## 原项目说明
+
 <p>
   <!-- PyPI -->
   <a href="https://pypi.org/project/BabelDOC/">
@@ -27,10 +78,6 @@
     <img src="https://img.shields.io/badge/Telegram-2CA5E0?style=flat-squeare&logo=telegram&logoColor=white"></a>
   <a href="https://deepwiki.com/funstory-ai/BabelDOC"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 </p>
-
-<a href="https://trendshift.io/repositories/13358" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13358" alt="funstory-ai%2FBabelDOC | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-</div>
 
 PDF scientific paper translation and bilingual comparison library.
 
@@ -59,6 +106,7 @@ PDF scientific paper translation and bilingual comparison library.
 ## We are hiring
 
 See details: [EN](https://github.com/funstory-ai/jobs) | [ZH](https://github.com/funstory-ai/jobs/blob/main/README_ZH.md)
+
 
 ## Getting Started
 

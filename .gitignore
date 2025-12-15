@@ -50,4 +50,3 @@ AGENTS.md
 
 # Local config files (contain API keys)
 config.local.toml
-config.toml
